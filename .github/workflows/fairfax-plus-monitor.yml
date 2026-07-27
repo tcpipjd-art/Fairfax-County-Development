@@ -1,0 +1,29 @@
+name: Fairfax PLUS Monitor
+
+on:
+  schedule:
+    # Runs daily at 7:30 AM Eastern during daylight saving time.
+    # GitHub Actions schedules use UTC.
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run Fairfax PLUS monitor
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS: ${{ secrets.GMAIL_APP_PASS }}
+          TO_EMAIL: tcpipjd@gmail.com
+        run: python scripts/fairfax_plus_monitor.py
